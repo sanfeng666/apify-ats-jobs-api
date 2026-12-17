@@ -1,0 +1,42 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "ATS Job Listings",
+      "transformation": {
+        "fields": [
+          "company",
+          "ats",
+          "title",
+          "department",
+          "location",
+          "workplaceType",
+          "seniority",
+          "salaryMin",
+          "salaryMax",
+          "salaryCurrency",
+          "daysAgo",
+          "applyUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "company": { "label": "Company", "format": "text" },
+          "ats": { "label": "ATS", "format": "text" },
+          "title": { "label": "Job Title", "format": "text" },
+          "department": { "label": "Department", "format": "text" },
+          "location": { "label": "Location", "format": "text" },
+          "workplaceType": { "label": "Workplace", "format": "text" },
+          "seniority": { "label": "Seniority", "format": "text" },
+          "salaryMin": { "label": "Min Salary", "format": "number" },
+          "salaryMax": { "label": "Max Salary", "format": "number" },
+          "salaryCurrency": { "label": "Currency", "format": "text" },
+          "daysAgo": { "label": "Days Ago", "format": "number" },
+          "applyUrl": { "label": "Apply Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

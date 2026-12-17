@@ -1,0 +1,9 @@
+{
+  "pricingPerEvent": {
+    "job-extracted": {
+      "eventTitle": "Job extracted",
+      "eventDescription": "Charged per matched job listing returned directly from Greenhouse, Lever, Ashby, or SmartRecruiters ($1.50 / 1,000 jobs). Zero startup fee; empty searches cost $0.",
+      "eventPriceUsd": 0.0015
+    }
+  }
+}

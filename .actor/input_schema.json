@@ -1,0 +1,131 @@
+{
+  "title": "ATS Career Site Jobs API Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "companies": {
+      "title": "Company career URLs, slugs, or ats:slug pairs (optional)",
+      "type": "array",
+      "description": "Pass Greenhouse/Lever/Ashby/SmartRecruiters URLs (e.g. `https://boards.greenhouse.io/stripe`), `ats:slug` (e.g. `ashby:openai`, `lever:palantir`), or bare company names/domains (`linear`, `databricks.com`). Leave empty with filters to search our built-in 125+ verified tech/AI/fintech company directory (22,000+ live open jobs).",
+      "editor": "stringList",
+      "default": [],
+      "prefill": [
+        "ashby:openai",
+        "greenhouse:stripe",
+        "ashby:linear"
+      ]
+    },
+    "keywords": {
+      "title": "Title / department keywords (match any)",
+      "type": "array",
+      "description": "Case-insensitive keywords matched against job title and department (e.g. `[\"software engineer\", \"ai\", \"machine learning\"]`).",
+      "editor": "stringList",
+      "default": [],
+      "prefill": [
+        "engineer"
+      ]
+    },
+    "excludeKeywords": {
+      "title": "Exclude title keywords",
+      "type": "array",
+      "description": "Skip jobs whose title contains any of these keywords (e.g. `[\"intern\", \"manager\"]`).",
+      "editor": "stringList",
+      "default": []
+    },
+    "searchInDescription": {
+      "title": "Also match keywords inside full job description",
+      "type": "boolean",
+      "description": "When enabled, `keywords` also search inside the stripped job description text.",
+      "default": false
+    },
+    "remoteOnly": {
+      "title": "Remote jobs only",
+      "type": "boolean",
+      "description": "Return only jobs flagged or detected as remote.",
+      "default": false
+    },
+    "workplaceTypes": {
+      "title": "Workplace types filter",
+      "type": "array",
+      "description": "Optional list from: `remote`, `hybrid`, `onsite`, `unspecified`.",
+      "editor": "stringList",
+      "default": []
+    },
+    "locationContains": {
+      "title": "Location substring filter",
+      "type": "string",
+      "description": "Case-insensitive substring match against location (e.g. `San Francisco`, `London`, `New York`, `Remote`, `US`).",
+      "editor": "textfield",
+      "default": ""
+    },
+    "seniorities": {
+      "title": "Seniority filter",
+      "type": "array",
+      "description": "Optional list from: `intern`, `junior`, `mid`, `senior`, `staff`, `principal`, `manager`, `director`, `executive`.",
+      "editor": "stringList",
+      "default": []
+    },
+    "minSalaryUsd": {
+      "title": "Minimum annual USD salary (optional)",
+      "type": "integer",
+      "description": "Only return jobs with a parsed annual USD salary max >= this amount (e.g. `150000`).",
+      "minimum": 0
+    },
+    "postedWithinDays": {
+      "title": "Posted within last N days (optional)",
+      "type": "integer",
+      "description": "Only return jobs published or updated within the last N days (e.g. `14`).",
+      "minimum": 1
+    },
+    "atsPlatforms": {
+      "title": "Filter directory by ATS platform",
+      "type": "array",
+      "description": "When searching the built-in directory (`companies` empty), restrict to specific ATS platforms: `greenhouse`, `ashby`, `lever`, `smartrecruiters`.",
+      "editor": "stringList",
+      "default": []
+    },
+    "sectors": {
+      "title": "Filter directory by company sector",
+      "type": "array",
+      "description": "When searching the built-in directory (`companies` empty), restrict to sectors such as `AI`, `Fintech`, `DevTools`, `Data & Cloud`, `Cloud & Security`, `B2B SaaS`, `Consumer`, `E-commerce`.",
+      "editor": "stringList",
+      "default": []
+    },
+    "useFullDirectory": {
+      "title": "Scan entire 125+ company directory (when companies is empty)",
+      "type": "boolean",
+      "description": "Forces scanning the full verified 125+ company directory even when no filters are provided.",
+      "default": false
+    },
+    "includeDescriptions": {
+      "title": "Include clean plain-text job descriptions & parse salaries",
+      "type": "boolean",
+      "description": "Fetches and cleans job description text (required for parsing salaries on Greenhouse boards).",
+      "default": true
+    },
+    "maxDescriptionChars": {
+      "title": "Max description characters per job",
+      "type": "integer",
+      "description": "Truncates `descriptionText` to keep JSON/MCP payloads compact.",
+      "default": 3500,
+      "minimum": 200,
+      "maximum": 15000
+    },
+    "maxJobs": {
+      "title": "Maximum jobs to return",
+      "type": "integer",
+      "description": "Hard cap on total returned jobs (protects your budget).",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 20000
+    },
+    "concurrency": {
+      "title": "Parallel ATS board concurrency",
+      "type": "integer",
+      "description": "Number of company ATS APIs fetched concurrently.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 20
+    }
+  }
+}

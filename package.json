@@ -1,0 +1,15 @@
+{
+  "name": "ats-career-site-jobs-api",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Fast pure-HTTP ATS Career Site Jobs Scraper & API for Greenhouse, Lever, Ashby, and SmartRecruiters with salary extraction, remote/seniority filters, and verified tech company directory.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node tests/run-tests.mjs",
+    "smoke": "node tests/live-smoke.mjs"
+  },
+  "dependencies": {
+    "apify": "^4.0.0"
+  }
+}
