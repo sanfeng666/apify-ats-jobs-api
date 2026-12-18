@@ -18,14 +18,15 @@ const VERIFIED_BOARDS = JSON.parse(
 const DEFAULT_SAMPLE_COMPANIES = ["ashby:openai", "greenhouse:stripe", "ashby:linear"];
 
 async function safeCharge(eventName, count = 1) {
-  if (!count || count <= 0) return;
+  if (!count || count <= 0) return { eventChargeLimitReached: false };
   try {
     if (typeof Actor.charge === "function") {
-      await Actor.charge({ eventName, count });
+      return (await Actor.charge({ eventName, count })) || { eventChargeLimitReached: false };
     }
   } catch (err) {
     log.debug(`PPE charge skipped locally (${eventName} x${count}): ${err.message}`);
   }
+  return { eventChargeLimitReached: false };
 }
 
 export function resolveBoardsToQuery(input = {}) {
@@ -206,13 +207,14 @@ export async function runActor() {
     const byAts = {};
 
     const startedAt = new Date().toISOString();
+    let budgetExhausted = false;
 
     await runPool(
       boards,
       concurrency,
-      () => totalPushed >= maxJobs,
+      () => totalPushed >= maxJobs || budgetExhausted,
       async (board) => {
-        if (totalPushed >= maxJobs) return;
+        if (totalPushed >= maxJobs || budgetExhausted) return;
         const rawJobs = await fetchBoardJobs(board, {
           includeDescriptions,
           maxDescriptionChars,
@@ -232,7 +234,7 @@ export async function runActor() {
           batch.push(job);
         }
 
-        if (batch.length > 0) {
+        if (batch.length > 0 && !budgetExhausted) {
           const remaining = maxJobs - totalPushed;
           const toPush = batch.slice(0, Math.max(0, remaining));
           if (toPush.length > 0) {
@@ -243,7 +245,11 @@ export async function runActor() {
               byAts[j.ats] = (byAts[j.ats] || 0) + 1;
             }
             await Actor.pushData(toPush);
-            await safeCharge("job-extracted", toPush.length);
+            const chargeRes = await safeCharge("job-extracted", toPush.length);
+            if (chargeRes?.eventChargeLimitReached) {
+              budgetExhausted = true;
+              log.info("Max total charge budget reached; stopping ATS scan cleanly.");
+            }
           }
         }
       }
@@ -264,6 +270,10 @@ export async function runActor() {
     };
     await Actor.setValue("SUMMARY", summary);
     log.info("ATS jobs extraction complete", summary);
+    const statusText = `Extracted ${summary.jobsReturned} jobs across ${summary.boardsWithJobs}/${summary.boardsScanned} ATS boards (${summary.jobsWithSalary} with salary)`;
+    if (typeof Actor.setStatusMessage === "function") {
+      await Actor.setStatusMessage(statusText);
+    }
     await Actor.exit();
   } catch (err) {
     log.exception(err, "ATS Jobs API Actor failed");

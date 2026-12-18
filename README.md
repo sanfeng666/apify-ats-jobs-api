@@ -71,3 +71,62 @@ Fast, pure-HTTP job listings API that pulls **live, real-time open roles directl
 
 - **`job-extracted`**: `$0.0015` per matched job listing (`$1.50 / 1,000 jobs`).
 - **No startup fee**. Empty searches or unmatched filters cost **$0**.
+- **Automatic budget protection**: Respects both `maxJobs` and Apify `maxTotalChargeUsd` (`eventChargeLimitReached`).
+
+## Built-In Verified Directory Sectors (125+ Companies)
+
+Leave `companies` empty and filter by `sectors` or `atsPlatforms` to scan verified live boards across:
+
+| Sector | Example Companies |
+| :--- | :--- |
+| **AI** | OpenAI, Anthropic, Cohere, Mistral, Scale AI, Cursor, ElevenLabs, Harvey, Perplexity |
+| **Fintech** | Stripe, Coinbase, Plaid, Brex, Ramp, Robinhood, Mercury, Rippling |
+| **DevTools** | Vercel, Linear, Supabase, PostHog, Modal, Railway, Neon, Raycast |
+| **Data & Cloud** | Databricks, Cloudflare, MongoDB, Datadog, Confluent, ClickHouse, Temporal |
+| **Cloud & Security** | Wiz, CrowdStrike, Tailscale, Chainguard, 1Password, Vanta |
+| **B2B SaaS / Defense / Space** | SpaceX, Anduril, Palantir, Notion, Figma, Airtable, Retool |
+
+## Integrations (MCP, n8n, REST API)
+
+### Apify MCP Server (Claude Desktop / Cursor / AI Job Agents)
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "url": "https://mcp.apify.com/?actors=dreamy_dobsonfly/apify-ats-jobs-api"
+    }
+  }
+}
+```
+
+### REST API Quickstart (cURL)
+
+```bash
+curl -X POST "https://api.apify.com/v2/acts/dreamy_dobsonfly~apify-ats-jobs-api/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sectors": ["AI", "DevTools"],
+    "keywords": ["engineer", "machine learning"],
+    "remoteOnly": true,
+    "postedWithinDays": 14,
+    "maxJobs": 50
+  }'
+```
+
+### n8n / Make Workflow Ideas
+
+- **Daily Job Alerts to Slack / Telegram / Notion**: Schedule the Actor every morning with `postedWithinDays: 1`, `remoteOnly: true`, and `minSalaryUsd: 180000`.
+- **B2B Sales Buying-Intent Signals**: Monitor target accounts' career sites for spikes in `Security`, `RevOps`, or `AI Platform` roles and push alerts to HubSpot or Slack.
+- **Niche Job Board Aggregation**: Sync structured JSON with clean `applyUrl`, `salaryMin`, `salaryMax`, and `workplaceType` directly into Airtable or Postgres.
+
+## FAQ
+
+**Why pull directly from Greenhouse, Ashby, Lever, and SmartRecruiters instead of LinkedIn or Indeed?**
+Official company ATS APIs are the source of truth: no expired "ghost jobs", no login walls or residential proxies, structured compensation objects, and direct `applyUrl` links.
+
+**Can I scrape a company that is NOT in the 125+ directory?**
+Yes. Pass any Greenhouse, Lever, Ashby, or SmartRecruiters URL (`https://boards.greenhouse.io/company`), `ats:slug` (`ashby:company`), or bare company name/domain in `companies`.
+
+**How is salary extracted?**
+Native structured compensation ranges are read directly from Ashby and Lever API payloads; for Greenhouse and SmartRecruiters, annual USD/EUR/GBP salary ranges are parsed from job descriptions when `includeDescriptions: true`.

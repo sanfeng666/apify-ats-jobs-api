@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "ats-career-site-jobs-api",
   "title": "ATS Career Site Jobs API — Greenhouse, Lever, Ashby & SmartRecruiters ($1.5/1k)",
-  "description": "Direct pure-HTTP ATS job listings API for Greenhouse, Lever, Ashby, and SmartRecruiters. Query any company career URL/slug or search across our built-in verified directory of 125+ top AI, Fintech & SaaS companies (22,000+ live jobs) with structured salary ranges, remote/hybrid flags, seniority, and clean descriptions. $1.50/1k jobs, zero startup fee, empty searches free ($0). MCP ready.",
+  "description": "Pure-HTTP ATS jobs API for Greenhouse, Lever, Ashby & SmartRecruiters. Query any company board or search 125+ verified AI, Fintech & SaaS companies (22,000+ live jobs) with structured salary ranges, remote flags & seniority. $1.50/1k jobs, $0 startup fee, $0 empty runs. MCP ready.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",
