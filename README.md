@@ -116,9 +116,16 @@ curl -X POST "https://api.apify.com/v2/acts/dreamy_dobsonfly~apify-ats-jobs-api/
 
 ### n8n / Make Workflow Ideas
 
+Import our ready-to-run sanitized n8n daily job-digest template directly: [`templates/n8n-daily-ats-jobs-digest-workflow.json`](./templates/n8n-daily-ats-jobs-digest-workflow.json) (and MCP snippet [`templates/mcp-claude-cursor.json`](./templates/mcp-claude-cursor.json)). Browse all 125 live-verified company endpoints in [`DIRECTORY.md`](./DIRECTORY.md).
+
 - **Daily Job Alerts to Slack / Telegram / Notion**: Schedule the Actor every morning with `postedWithinDays: 1`, `remoteOnly: true`, and `minSalaryUsd: 180000`.
 - **B2B Sales Buying-Intent Signals**: Monitor target accounts' career sites for spikes in `Security`, `RevOps`, or `AI Platform` roles and push alerts to HubSpot or Slack.
 - **Niche Job Board Aggregation**: Sync structured JSON with clean `applyUrl`, `salaryMin`, `salaryMax`, and `workplaceType` directly into Airtable or Postgres.
+
+### Live Public Example Tasks (Run in 1 Click)
+
+- [AI Engineering Jobs at OpenAI, Anthropic & Cursor](https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api/examples/ai-engineering-jobs-at-openai-anthropic-cursor)
+- [Remote $180k+ Tech Jobs Across 125+ Companies](https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api/examples/remote-180k-tech-jobs-across-125-companies)
 
 ## FAQ
 

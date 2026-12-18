@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "apify-ats-jobs-api": {
+      "url": "https://mcp.apify.com/?actors=dreamy_dobsonfly/apify-ats-jobs-api",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}
