@@ -29,6 +29,17 @@ async function safeCharge(eventName, count = 1) {
   return { eventChargeLimitReached: false };
 }
 
+function coerceStringList(val) {
+  if (Array.isArray(val)) return val.map((x) => String(x || "").trim()).filter(Boolean);
+  if (typeof val === "string" && val.trim()) {
+    return val
+      .split(/[\n,;]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
 export function resolveBoardsToQuery(input = {}) {
   const byKey = new Map();
   const lookupBySlug = new Map();
@@ -37,9 +48,9 @@ export function resolveBoardsToQuery(input = {}) {
     lookupBySlug.set(b.company.toLowerCase().replace(/[^a-z0-9]/g, ""), b);
   }
 
-  const rawCompanies = Array.isArray(input.companies) ? input.companies : [];
-  const atsFilter = new Set((Array.isArray(input.atsPlatforms) ? input.atsPlatforms : []).map((x) => String(x).toLowerCase()));
-  const sectorFilter = new Set((Array.isArray(input.sectors) ? input.sectors : []).map((x) => String(x).toLowerCase()));
+  const rawCompanies = coerceStringList(input.companies);
+  const atsFilter = new Set(coerceStringList(input.atsPlatforms).map((x) => x.toLowerCase()));
+  const sectorFilter = new Set(coerceStringList(input.sectors).map((x) => x.toLowerCase()));
 
   if (rawCompanies.length > 0) {
     for (const raw of rawCompanies) {
@@ -65,11 +76,11 @@ export function resolveBoardsToQuery(input = {}) {
 
   // Directory mode: if user supplied search filters without specific companies, query verified directory
   const hasSearchFilters =
-    (Array.isArray(input.keywords) && input.keywords.length > 0) ||
+    coerceStringList(input.keywords).length > 0 ||
     Boolean(input.locationContains) ||
     Boolean(input.remoteOnly) ||
-    (Array.isArray(input.sectors) && input.sectors.length > 0) ||
-    (Array.isArray(input.atsPlatforms) && input.atsPlatforms.length > 0) ||
+    sectorFilter.size > 0 ||
+    atsFilter.size > 0 ||
     Boolean(input.minSalaryUsd) ||
     Boolean(input.useFullDirectory);
 
@@ -178,13 +189,13 @@ export async function runActor() {
 
     const boards = resolveBoardsToQuery(input);
     const filters = {
-      keywords: Array.isArray(input.keywords) ? input.keywords : [],
-      excludeKeywords: Array.isArray(input.excludeKeywords) ? input.excludeKeywords : [],
+      keywords: coerceStringList(input.keywords),
+      excludeKeywords: coerceStringList(input.excludeKeywords),
       searchInDescription: Boolean(input.searchInDescription),
       remoteOnly: Boolean(input.remoteOnly),
-      workplaceTypes: Array.isArray(input.workplaceTypes) ? input.workplaceTypes : [],
+      workplaceTypes: coerceStringList(input.workplaceTypes),
       locationContains: input.locationContains || "",
-      seniorities: Array.isArray(input.seniorities) ? input.seniorities : [],
+      seniorities: coerceStringList(input.seniorities),
       minSalaryUsd: input.minSalaryUsd ? Number(input.minSalaryUsd) : 0,
       postedWithinDays: input.postedWithinDays ? Number(input.postedWithinDays) : 0,
     };

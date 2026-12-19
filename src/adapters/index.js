@@ -11,19 +11,35 @@ const HEADERS = {
   Accept: "application/json",
 };
 
-async function fetchJson(url, timeoutMs = 12_000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const resp = await fetch(url, { headers: HEADERS, signal: controller.signal });
-    if (!resp.ok) return { ok: false, status: resp.status, data: null };
-    const data = await resp.json();
-    return { ok: true, status: resp.status, data };
-  } catch (err) {
-    return { ok: false, status: 0, data: null, error: err?.message };
-  } finally {
-    clearTimeout(timer);
+async function fetchJson(url, timeoutMs = 12_000, retries = 2) {
+  let lastStatus = 0;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const resp = await fetch(url, { headers: HEADERS, signal: controller.signal });
+      lastStatus = resp.status;
+      if ((resp.status === 429 || resp.status === 502 || resp.status === 503 || resp.status === 504) && attempt < retries) {
+        const retryAfterSec = Number(resp.headers.get("retry-after"));
+        const delayMs =
+          Number.isFinite(retryAfterSec) && retryAfterSec > 0
+            ? Math.min(4000, retryAfterSec * 1000)
+            : 600 * (attempt + 1);
+        await resp.body?.cancel?.();
+        await new Promise((r) => setTimeout(r, delayMs));
+        continue;
+      }
+      if (!resp.ok) return { ok: false, status: resp.status, data: null };
+      const data = await resp.json();
+      return { ok: true, status: resp.status, data };
+    } catch (err) {
+      if (attempt === retries) return { ok: false, status: lastStatus, data: null, error: err?.message };
+      await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  return { ok: false, status: lastStatus, data: null };
 }
 
 export async function fetchGreenhouseBoard(board, { includeDescriptions = true, maxDescriptionChars = 3500, timeoutMs = 12_000 } = {}) {

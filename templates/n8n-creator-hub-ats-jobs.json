@@ -1,0 +1,255 @@
+{
+  "name": "Daily High-Salary Tech & AI Job Alerts from 125+ Direct ATS Boards — Sheets Dedupe to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Direct ATS Job Monitor (Greenhouse, Ashby, Lever, SmartRecruiters)\n\nPulls live open roles directly from official company ATS JSON APIs across **125+ verified AI, Fintech & DevTools companies (22,400+ open jobs)** — zero stale aggregators, zero login walls.\n- Parses structured salary ranges, workplace type (`remote`/`hybrid`/`onsite`), seniority, and direct `applyUrl`.\n- Deduplicates against previously seen `jobId` rows stored in Google Sheets so your team only sees **brand-new roles** each morning.\n\n*Powered by pure-HTTP Apify Actor `dreamy_dobsonfly/apify-ats-jobs-api` ($1.50/1k jobs, $0 empty runs; Apify Free $5/mo tier covers ~3,300 jobs/month).*",
+        "height": 300,
+        "width": 520,
+        "color": 5
+      },
+      "id": "note-ats-overview-201",
+      "name": "Sticky Note — Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-240, -120]
+    },
+    {
+      "parameters": {
+        "content": "## 2-Minute Setup Checklist\n\n1. **Apify Header Auth**: In **Fetch Direct ATS Jobs**, add a `Header Auth` credential (`Authorization: Bearer YOUR_APIFY_TOKEN`).\n2. **Customize Filters**: Edit `sectors`, `keywords`, `remoteOnly`, `minSalaryUsd`, or pass specific `companies` (`ashby:openai`, `greenhouse:stripe`).\n3. **Google Sheets & Slack**: Connect a Google Sheet tab named `SeenJobs` (with a `jobId` column) for deduplication, and select a Slack channel for daily alerts.\n\nActor page: https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api",
+        "height": 280,
+        "width": 500,
+        "color": 4
+      },
+      "id": "note-ats-setup-202",
+      "name": "Sticky Note — Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [340, -120]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "trigger-ats-sched-201",
+      "name": "Daily 8 AM Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-220, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dreamy_dobsonfly~apify-ats-jobs-api/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sectors\": [\"AI\", \"DevTools\", \"Fintech\"],\n  \"keywords\": [\"engineer\", \"machine learning\", \"ai\"],\n  \"remoteOnly\": true,\n  \"minSalaryUsd\": 180000,\n  \"postedWithinDays\": 7,\n  \"includeDescriptions\": true,\n  \"maxJobs\": 25\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-ats-fetch-201",
+      "name": "Fetch Direct ATS Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [40, 320]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "SeenJobs"
+        },
+        "options": {}
+      },
+      "id": "sheets-read-seen-201",
+      "name": "Read Previously Seen Jobs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [40, 520]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "merge-ats-201",
+      "name": "Combine Fetched & Seen",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [320, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const seenIds = new Set(\n  $('Read Previously Seen Jobs').all().map(i => String(i.json?.jobId || '')).filter(Boolean)\n);\nconst fetched = $('Fetch Direct ATS Jobs').all().map(i => i.json).filter(j => j && j.jobId && j.title);\nconst fresh = [];\nfor (const job of fetched) {\n  if (seenIds.has(String(job.jobId))) continue;\n  seenIds.add(String(job.jobId));\n  fresh.push({\n    json: {\n      jobId: job.jobId,\n      company: job.company,\n      ats: job.ats,\n      sector: job.sector || '',\n      title: job.title,\n      location: job.location || job.workplaceType || '',\n      salaryMin: job.salaryMin || '',\n      salaryMax: job.salaryMax || '',\n      salaryCurrency: job.salaryCurrency || 'USD',\n      postedAt: job.postedAt || '',\n      applyUrl: job.applyUrl || ''\n    }\n  });\n}\nreturn fresh;"
+      },
+      "id": "code-dedupe-ats-201",
+      "name": "Filter Only Net-New Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [560, 400]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "SeenJobs"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        },
+        "options": {}
+      },
+      "id": "sheets-append-new-201",
+      "name": "Save New Jobs to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [820, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "if (!items.length) return [];\nconst lines = items.map((i, idx) => {\n  const j = i.json;\n  const comp = j.salaryMin || j.salaryMax\n    ? ` | $${Math.round(Number(j.salaryMin || 0)/1000)}k-$${Math.round(Number(j.salaryMax || j.salaryMin || 0)/1000)}k ${j.salaryCurrency}`\n    : '';\n  return `${idx + 1}. *${j.company}* (${j.ats}) — ${j.title}${comp} [${j.location}]\\n   ${j.applyUrl}`;\n});\nreturn [{ json: { count: items.length, digestText: `*New Direct-ATS Roles (${items.length})*\\n\\n` + lines.join('\\n\\n') } }];"
+      },
+      "id": "code-digest-201",
+      "name": "Build Slack Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [820, 500]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#job-alerts"
+        },
+        "text": "={{ $json.digestText }}",
+        "otherOptions": {}
+      },
+      "id": "slack-ats-201",
+      "name": "Post Daily Jobs Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1080, 500]
+    }
+  ],
+  "connections": {
+    "Daily 8 AM Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch Direct ATS Jobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Previously Seen Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Direct ATS Jobs": {
+      "main": [
+        [
+          {
+            "node": "Combine Fetched & Seen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Previously Seen Jobs": {
+      "main": [
+        [
+          {
+            "node": "Combine Fetched & Seen",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Combine Fetched & Seen": {
+      "main": [
+        [
+          {
+            "node": "Filter Only Net-New Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Only Net-New Jobs": {
+      "main": [
+        [
+          {
+            "node": "Save New Jobs to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Daily Jobs Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {}
+}

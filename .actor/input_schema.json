@@ -8,6 +8,8 @@
       "type": "array",
       "description": "Pass Greenhouse/Lever/Ashby/SmartRecruiters URLs (e.g. `https://boards.greenhouse.io/stripe`), `ats:slug` (e.g. `ashby:openai`, `lever:palantir`), or bare company names/domains (`linear`, `databricks.com`). Leave empty with filters to search our built-in 125+ verified tech/AI/fintech company directory (22,000+ live open jobs).",
       "editor": "stringList",
+      "sectionCaption": "Target Companies & Search Filters",
+      "sectionDescription": "Target specific ATS career pages or leave empty to filter across the built-in 125+ verified company directory.",
       "default": [],
       "prefill": [
         "ashby:openai",
@@ -82,6 +84,8 @@
       "type": "array",
       "description": "When searching the built-in directory (`companies` empty), restrict to specific ATS platforms: `greenhouse`, `ashby`, `lever`, `smartrecruiters`.",
       "editor": "stringList",
+      "sectionCaption": "Directory Scope & Output Limits",
+      "sectionDescription": "Scope directory queries by ATS/sector and configure payload size, concurrency, and max job caps.",
       "default": []
     },
     "sectors": {

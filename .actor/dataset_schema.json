@@ -1,6 +1,30 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "type": "object",
+    "properties": {
+      "jobId": { "type": "string", "description": "Unique job identifier (ats:slug:id)." },
+      "ats": { "type": "string", "description": "ATS platform: greenhouse, ashby, lever, or smartrecruiters." },
+      "company": { "type": "string", "description": "Company display name." },
+      "companySlug": { "type": "string", "description": "ATS board slug." },
+      "sector": { "type": ["string", "null"], "description": "Company industry sector from the verified directory." },
+      "title": { "type": "string", "description": "Job title." },
+      "department": { "type": ["string", "null"], "description": "Department or team name." },
+      "location": { "type": ["string", "null"], "description": "Job location text." },
+      "workplaceType": { "type": "string", "description": "Normalized workplace type: remote, hybrid, onsite, or unspecified." },
+      "isRemote": { "type": "boolean", "description": "Whether the job is remote-eligible." },
+      "employmentType": { "type": ["string", "null"], "description": "Employment type (e.g. Full-time)." },
+      "seniority": { "type": "string", "description": "Normalized seniority level (intern, junior, mid, senior, staff, principal, manager, director, executive)." },
+      "salaryMin": { "type": ["number", "null"], "description": "Parsed or structured minimum compensation." },
+      "salaryMax": { "type": ["number", "null"], "description": "Parsed or structured maximum compensation." },
+      "salaryCurrency": { "type": ["string", "null"], "description": "ISO currency code (USD, EUR, GBP, etc.)." },
+      "salaryPeriod": { "type": ["string", "null"], "description": "Compensation period: year, month, or hour." },
+      "postedAt": { "type": ["string", "null"], "description": "ISO timestamp when posted or updated." },
+      "daysAgo": { "type": ["integer", "null"], "description": "Days elapsed since posting date." },
+      "applyUrl": { "type": ["string", "null"], "description": "Direct application link on the company ATS." },
+      "descriptionText": { "type": ["string", "null"], "description": "Clean plain-text job description." }
+    }
+  },
   "views": {
     "overview": {
       "title": "ATS Job Listings",

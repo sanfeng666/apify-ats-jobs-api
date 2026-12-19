@@ -5,6 +5,8 @@
   "description": "Pure-HTTP ATS jobs API for Greenhouse, Lever, Ashby & SmartRecruiters. Query any company board or search 125+ verified AI, Fintech & SaaS companies (22,000+ live jobs) with structured salary ranges, remote flags & seniority. $1.50/1k jobs, $0 startup fee, $0 empty runs. MCP ready.",
   "version": "1.0",
   "buildTag": "latest",
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 1024,
   "input": "./input_schema.json",
   "output": "./output_schema.json",
   "storages": {

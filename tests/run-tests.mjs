@@ -98,6 +98,12 @@ await test("Directory resolution resolves bare known names & filters by sector/A
   const aiBoards = resolveBoardsToQuery({ sectors: ["AI"] });
   assert.ok(aiBoards.length >= 10, `Expected >=10 verified AI boards, got ${aiBoards.length}`);
   assert.ok(aiBoards.every((b) => b.sector === "AI"));
+
+  // MCP / LLM string coercion support
+  const coerced = resolveBoardsToQuery({ companies: "ashby:openai, greenhouse:stripe" });
+  assert.equal(coerced.length, 2);
+  const coercedSector = resolveBoardsToQuery({ sectors: "AI" });
+  assert.equal(coercedSector.length, aiBoards.length);
 });
 
 await test("Job filtering supports keywords, exclusions, remote, seniority, salary & recency", () => {
