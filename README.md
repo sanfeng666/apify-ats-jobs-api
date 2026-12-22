@@ -12,6 +12,10 @@ Fast, pure-HTTP job listings API that pulls **live, real-time open roles directl
 - **Structured compensation & enrichment**: Uses native structured compensation objects on Ashby & Lever plus intelligent USD/EUR/GBP salary range parsing on Greenhouse descriptions, alongside normalized `workplaceType` (`remote` / `hybrid` / `onsite`), `seniority`, `daysAgo`, and clean plain-text descriptions.
 - **AI Agent & Automation ready**: Compact JSON output built for Apify MCP (`https://mcp.apify.com`), n8n, Make, Zapier, recruiting pipelines, and sales buying-intent monitoring (hiring signals).
 
+## Quick Start (Zero Configuration)
+
+Click **Start** with the prefilled input (`AI` & `DevTools` sectors) to pull live structured jobs with compensation, workplace type, and direct `applyUrl` links across 125+ verified company ATS boards in ~2 seconds.
+
 ## Input Example (Search Mode)
 
 ```json
@@ -126,6 +130,15 @@ Import our ready-to-run sanitized n8n daily job-digest template directly: [`temp
 
 - [AI Engineering Jobs at OpenAI, Anthropic & Cursor](https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api/examples/ai-engineering-jobs-at-openai-anthropic-cursor)
 - [Remote $180k+ Tech Jobs Across 125+ Companies](https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api/examples/remote-180k-tech-jobs-across-125-companies)
+- [Greenhouse Career Site Jobs Scraper (Stripe & Databricks)](https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api/examples/greenhouse-career-site-jobs-scraper-stripe-databricks)
+- [Ashby Job Board Scraper (OpenAI, Linear & Perplexity)](https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api/examples/ashby-job-board-scraper-openai-linear-perplexity)
+- [Fintech & Crypto Engineering Jobs (Stripe, Coinbase & Ramp)](https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api/examples/fintech-crypto-engineering-jobs-stripe-coinbase-ramp)
+- [B2B Sales & GTM Account Executive Hiring Signals](https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api/examples/b2b-sales-gtm-account-executive-hiring-signals)
+
+## Limitations & Edge Cases
+
+- Only public Greenhouse, Ashby, Lever, and SmartRecruiters job boards are queried; private or login-gated ATS boards (e.g. Workday portals behind auth) are skipped at **$0** cost.
+- Salary ranges (`salaryMin`, `salaryMax`) are populated whenever the employer exposes structured ATS compensation or lists USD/EUR/GBP ranges inside the job description; roles without disclosed pay return `null` salary fields.
 
 ## FAQ
 

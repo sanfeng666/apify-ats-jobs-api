@@ -3,29 +3,94 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Direct ATS Job Monitor (Greenhouse, Ashby, Lever, SmartRecruiters)\n\nPulls live open roles directly from official company ATS JSON APIs across **125+ verified AI, Fintech & DevTools companies (22,400+ open jobs)** — zero stale aggregators, zero login walls.\n- Parses structured salary ranges, workplace type (`remote`/`hybrid`/`onsite`), seniority, and direct `applyUrl`.\n- Deduplicates against previously seen `jobId` rows stored in Google Sheets so your team only sees **brand-new roles** each morning.\n\n*Powered by pure-HTTP Apify Actor `dreamy_dobsonfly/apify-ats-jobs-api` ($1.50/1k jobs, $0 empty runs; Apify Free $5/mo tier covers ~3,300 jobs/month).*",
-        "height": 300,
-        "width": 520,
-        "color": 5
+        "content": "## Direct ATS Job Monitor (125+ Companies -> Sheets -> Slack)\n\n### Who is this for?\nEngineers, technical recruiters, and talent-intelligence teams tracking net-new roles directly from official company ATS JSON APIs (**Greenhouse, Ashby, Lever, SmartRecruiters** across 125+ AI, Fintech & DevTools companies — 22,400+ live jobs, zero stale aggregators).\n\n### Quick Setup (~2 minutes)\n1. **Apify Header Auth**: In **Fetch Direct ATS Jobs**, add a `Header Auth` credential:\n   - **Name**: `Authorization`\n   - **Value**: `Bearer YOUR_APIFY_TOKEN`\n   *(Get token in Apify Console -> Settings -> Integrations. `$1.50/1k` jobs, `$0` empty runs; Free `$5/mo` tier covers ~3,300 jobs/month.)*\n2. **Google Sheets**: Connect OAuth and select a spreadsheet with a `SeenJobs` tab containing a `jobId` column.\n3. **Slack**: Pick a channel (e.g. `#job-alerts`) in **Post Daily Jobs Digest to Slack**.\n\n### Important Note\nUses **built-in core n8n nodes only** (works on n8n Cloud & self-hosted). Edit `sectors`, `keywords`, `remoteOnly`, `minSalaryUsd`, or explicit `companies` (`ashby:openai`, `greenhouse:stripe`) inside **Fetch Direct ATS Jobs**.\n\nActor docs: https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api",
+        "height": 540,
+        "width": 380,
+        "color": 7
       },
       "id": "note-ats-overview-201",
-      "name": "Sticky Note — Overview",
+      "name": "Sticky Note — Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-240, -120]
+      "position": [
+        -680,
+        120
+      ]
     },
     {
       "parameters": {
-        "content": "## 2-Minute Setup Checklist\n\n1. **Apify Header Auth**: In **Fetch Direct ATS Jobs**, add a `Header Auth` credential (`Authorization: Bearer YOUR_APIFY_TOKEN`).\n2. **Customize Filters**: Edit `sectors`, `keywords`, `remoteOnly`, `minSalaryUsd`, or pass specific `companies` (`ashby:openai`, `greenhouse:stripe`).\n3. **Google Sheets & Slack**: Connect a Google Sheet tab named `SeenJobs` (with a `jobId` column) for deduplication, and select a Slack channel for daily alerts.\n\nActor page: https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api",
-        "height": 280,
-        "width": 500,
+        "content": "## 1. Trigger & Parallel Fetch\nRun manually for instant testing or automatically every morning at 8 AM.\n\nPulls filtered open jobs from Apify's Direct ATS API in parallel with previously logged `jobId` rows from Google Sheets (`SeenJobs`).",
+        "height": 500,
+        "width": 520,
         "color": 4
       },
-      "id": "note-ats-setup-202",
-      "name": "Sticky Note — Setup",
+      "id": "note-ats-step1-202",
+      "name": "Sticky Note — Step 1 Trigger & Fetch",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [340, -120]
+      "position": [
+        -280,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Merge & Filter Net-New Roles\nWaits for both branches (works cleanly even when `SeenJobs` is empty on day 1), removes already-seen `jobId` entries, and normalizes salary range, workplace type, and direct `applyUrl`.",
+        "height": 500,
+        "width": 460,
+        "color": 3
+      },
+      "id": "note-ats-step2-203",
+      "name": "Sticky Note — Step 2 Merge & Dedupe",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        260,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Log to Sheets & Build Digest\nAppends only net-new jobs to `SeenJobs` so they are never alerted twice, while formatting a compact salary + direct-apply Slack digest in parallel.",
+        "height": 500,
+        "width": 300,
+        "color": 5
+      },
+      "id": "note-ats-step3-204",
+      "name": "Sticky Note — Step 3 Log & Format",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Deliver Daily Slack Digest\nPosts one clean summary message containing all brand-new matching roles directly to your Slack channel (stops cleanly with zero messages if no new roles match).",
+        "height": 500,
+        "width": 280,
+        "color": 6
+      },
+      "id": "note-ats-step4-205",
+      "name": "Sticky Note — Step 4 Slack Alert",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        140
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-ats-manual-201",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        340
+      ]
     },
     {
       "parameters": {
@@ -42,7 +107,10 @@
       "name": "Daily 8 AM Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [-220, 320]
+      "position": [
+        -240,
+        500
+      ]
     },
     {
       "parameters": {
@@ -70,7 +138,10 @@
       "name": "Fetch Direct ATS Jobs",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [40, 320]
+      "position": [
+        40,
+        340
+      ]
     },
     {
       "parameters": {
@@ -90,19 +161,24 @@
       "name": "Read Previously Seen Jobs",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [40, 520]
+      "position": [
+        40,
+        500
+      ]
     },
     {
       "parameters": {
-        "mode": "combine",
-        "combineBy": "combineAll",
+        "mode": "append",
         "options": {}
       },
       "id": "merge-ats-201",
       "name": "Combine Fetched & Seen",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
-      "position": [320, 400]
+      "position": [
+        300,
+        420
+      ]
     },
     {
       "parameters": {
@@ -112,7 +188,10 @@
       "name": "Filter Only Net-New Jobs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [560, 400]
+      "position": [
+        540,
+        420
+      ]
     },
     {
       "parameters": {
@@ -136,7 +215,10 @@
       "name": "Save New Jobs to Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [820, 320]
+      "position": [
+        820,
+        340
+      ]
     },
     {
       "parameters": {
@@ -146,7 +228,10 @@
       "name": "Build Slack Digest",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [820, 500]
+      "position": [
+        820,
+        500
+      ]
     },
     {
       "parameters": {
@@ -163,10 +248,29 @@
       "name": "Post Daily Jobs Digest to Slack",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
-      "position": [1080, 500]
+      "position": [
+        1140,
+        420
+      ]
     }
   ],
   "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Direct ATS Jobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Previously Seen Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Daily 8 AM Schedule": {
       "main": [
         [
